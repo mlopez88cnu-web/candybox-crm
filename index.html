@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PE Portfolio RevOps Scorecard · CandyBox CRM</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface-hover: #222531;
+            --border: #2a2d3a;
+            --text: #e4e4e7;
+            --text-muted: #8b8d98;
+            --accent: #a78bfa;
+            --accent-dim: rgba(167, 139, 250, 0.12);
+            --complete: #34d399;
+            --complete-bg: rgba(52, 211, 153, 0.1);
+            --in-progress: #fbbf24;
+            --in-progress-bg: rgba(251, 191, 36, 0.1);
+            --not-started: #f87171;
+            --not-started-bg: rgba(248, 113, 113, 0.1);
+            --needs-review: #fb923c;
+            --needs-review-bg: rgba(251, 146, 60, 0.1);
+            --yes: #34d399;
+            --yes-bg: rgba(52, 211, 153, 0.15);
+            --no: #f87171;
+            --no-bg: rgba(248, 113, 113, 0.1);
+            --na: #6b7280;
+            --na-bg: rgba(107, 114, 128, 0.1);
+            --red: #ef4444;
+            --orange: #f97316;
+            --yellow: #eab308;
+            --green: #22c55e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            padding: 32px 40px 0;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .logo {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+        .btn-primary {
+            background: var(--accent);
+            color: #0f1117;
+            border-color: var(--accent);
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-danger {
+            color: var(--not-started);
+            border-color: transparent;
+            background: transparent;
+        }
+        .btn-danger:hover { background: var(--not-started-bg); }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 24px 40px 0;
+            max-width: 1400px;
+            margin: 0 auto;
+            border-bottom: 1px solid var(--border);
+        }
+        .tab {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.15s;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+        .tab:hover { color: var(--text); }
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* Main Content */
+        .main {
+            padding: 24px 40px 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Section header */
+        .section-header {
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+        }
+        .section-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        th {
+            background: rgba(167, 139, 250, 0.04);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            position: sticky;
+            top: 0;
+        }
+        th.company-col {
+            min-width: 140px;
+        }
+        th.label-col {
+            min-width: 200px;
+        }
+        th.question-col {
+            min-width: 320px;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        td.category {
+            font-weight: 600;
+            color: var(--text);
+        }
+        td.question {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Company name input */
+        .company-input {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            width: 120px;
+            text-align: center;
+            transition: all 0.15s;
+        }
+        .company-input:hover { border-color: var(--border); }
+        .company-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg);
+        }
+
+        /* Status select */
+        .status-select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 6px 28px 6px 10px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            min-width: 130px;
+            transition: all 0.15s;
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 12px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%238b8d98' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+        }
+        .status-select:hover { border-color: var(--border); }
+        .status-select:focus { outline: none; border-color: var(--accent); }
+
+        .status-select[data-status="Complete"] { background-color: var(--complete-bg); color: var(--complete); }
+        .status-select[data-status="In Progress"] { background-color: var(--in-progress-bg); color: var(--in-progress); }
+        .status-select[data-status="Not Started"] { background-color: var(--not-started-bg); color: var(--not-started); }
+        .status-select[data-status="Needs Review"] { background-color: var(--needs-review-bg); color: var(--needs-review); }
+        .status-select[data-status=""] { background-color: transparent; color: var(--text-muted); }
+
+        /* Yes/No select */
+        .yn-select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 6px 28px 6px 10px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            min-width: 90px;
+            transition: all 0.15s;
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 12px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%238b8d98' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+        }
+        .yn-select:hover { border-color: var(--border); }
+        .yn-select:focus { outline: none; border-color: var(--accent); }
+        .yn-select[data-status="Yes"] { background-color: var(--yes-bg); color: var(--yes); }
+        .yn-select[data-status="No"] { background-color: var(--no-bg); color: var(--no); }
+        .yn-select[data-status="N/A"] { background-color: var(--na-bg); color: var(--na); }
+        .yn-select[data-status=""] { background-color: transparent; color: var(--text-muted); }
+
+        /* CRM input */
+        .crm-input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            width: 100%;
+            min-width: 130px;
+        }
+        .crm-input:focus { outline: none; border-color: var(--accent); }
+
+        /* Score row */
+        .score-row td {
+            background: rgba(167, 139, 250, 0.04);
+            font-weight: 700;
+            border-top: 2px solid var(--border);
+        }
+        .score-val {
+            font-size: 18px;
+            color: var(--accent);
+        }
+        .score-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Summary cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .summary-card-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .summary-scores {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .summary-score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .summary-score-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .summary-score-val {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg);
+            border-radius: 3px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+        .combined-score {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .rating-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .rating-foundational { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .rating-building { background: rgba(249, 115, 22, 0.15); color: var(--orange); }
+        .rating-baseline { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+        .rating-advanced { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+
+        /* Rating guide */
+        .rating-guide {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .guide-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .guide-emoji {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+        .guide-label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .guide-range {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .guide-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Add company button in table */
+        .add-col-btn {
+            background: none;
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .add-col-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Remove company button */
+        .remove-company-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 11px;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            display: block;
+            margin: 2px auto 0;
+            transition: all 0.15s;
+        }
+        .remove-company-btn:hover { color: var(--not-started); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header, .tabs, .main { padding-left: 16px; padding-right: 16px; }
+            h1 { font-size: 22px; }
+            .rating-guide { grid-template-columns: repeat(2, 1fr); }
+            .summary-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-top">
+        <span class="logo">CandyBox CRM</span>
+        <div class="header-actions">
+            <button class="btn" onclick="resetAll()">Reset</button>
+            <button class="btn btn-primary" onclick="exportData()">Export JSON</button>
+        </div>
+    </div>
+    <h1>PE Portfolio RevOps Scorecard</h1>
+    <p class="subtitle">Monitor CRM readiness across every company in your portfolio</p>
+</div>
+
+<div class="tabs">
+    <button class="tab active" data-tab="reporting" onclick="switchTab('reporting')">Reporting Readiness</button>
+    <button class="tab" data-tab="systems" onclick="switchTab('systems')">GTM Systems</button>
+    <button class="tab" data-tab="summary" onclick="switchTab('summary')">Portfolio Summary</button>
+</div>
+
+<div class="main">
+
+    <!-- Reporting Readiness -->
+    <div class="tab-content active" id="tab-reporting">
+        <div class="section-header">
+            <div class="section-title">Reporting Readiness</div>
+            <div class="section-desc">Can your portcos answer these 6 questions from CRM data alone?</div>
+        </div>
+        <div class="table-wrap">
+            <table id="reporting-table"></table>
+        </div>
+    </div>
+
+    <!-- GTM Systems -->
+    <div class="tab-content" id="tab-systems">
+        <div class="section-header">
+            <div class="section-title">CRM Infrastructure</div>
+            <div class="section-desc">9 foundational items every portfolio company should have in place</div>
+        </div>
+        <div class="table-wrap">
+            <table id="systems-table"></table>
+        </div>
+    </div>
+
+    <!-- Portfolio Summary -->
+    <div class="tab-content" id="tab-summary">
+        <div class="section-header">
+            <div class="section-title">Portfolio Summary</div>
+            <div class="section-desc">Live scores pulled from both tabs</div>
+        </div>
+        <div class="summary-grid" id="summary-grid"></div>
+        <div class="rating-guide">
+            <div class="guide-item">
+                <div class="guide-emoji">🔴</div>
+                <div class="guide-label" style="color: var(--red)">Foundational</div>
+                <div class="guide-range">0 – 34%</div>
+                <div class="guide-desc">CRM hygiene not yet in place. Prioritize migration and training.</div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-emoji">🟠</div>
+                <div class="guide-label" style="color: var(--orange)">Building</div>
+                <div class="guide-range">35 – 59%</div>
+                <div class="guide-desc">Baseline partially in place. Identify gaps and sequence fixes.</div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-emoji">🟡</div>
+                <div class="guide-label" style="color: var(--yellow)">Baseline</div>
+                <div class="guide-range">60 – 84%</div>
+                <div class="guide-desc">Strong foundation. Ready for attribution, forecasting depth.</div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-emoji">🟢</div>
+                <div class="guide-label" style="color: var(--green)">Advanced</div>
+                <div class="guide-range">85 – 100%</div>
+                <div class="guide-desc">Full infrastructure. Candidate for PLG, territory mapping, advanced ops.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ── State ──
+    const REPORTING_QUESTIONS = [
+        { category: 'Lead Generation', question: 'How many leads were created last week — and where did they come from?' },
+        { category: 'Pipeline Creation', question: 'How many target opportunities were created — and where did they come from?' },
+        { category: 'Revenue Forecast', question: 'How many customers do we expect to add next month, and at what revenue?' },
+        { category: 'New Customer Source', question: 'How many new customers did we add last week — where did they come from, and why did they buy?' },
+        { category: 'Lost Deal Analysis', question: 'How many deals did we lose last week — and why?' },
+        { category: 'Churn Tracking', question: 'How many customers churned last week — and why?' },
+    ];
+
+    const SYSTEM_ITEMS = [
+        { category: 'Migration', desc: 'Team has fully moved onto the agreed CRM.' },
+        { category: 'Training', desc: 'All relevant team members are trained and actively using the CRM.' },
+        { category: 'Attribution', desc: 'Lead sources are tracked and feeding into CRM records.' },
+        { category: 'Lead Routing', desc: 'Inbound leads are automatically assigned to the right rep.' },
+        { category: 'Standard Sales Process', desc: 'A true funnel with consistent stage definitions.' },
+        { category: 'Sales Forecast', desc: 'A consistent, CRM-driven forecast process is in place and accurate.' },
+        { category: 'Product Feedback', desc: 'Customer feedback is captured in or connected to the CRM for retention insights.' },
+        { category: 'Churn Reasons', desc: 'Lost/churned customers are tagged with structured reasons for pattern recognition.' },
+        { category: 'Target Customer Definition', desc: 'ICP is documented and reflected in CRM segmentation.' },
+    ];
+
+    const STATUS_OPTIONS = ['', 'Complete', 'In Progress', 'Not Started', 'Needs Review'];
+    const YN_OPTIONS = ['', 'Yes', 'No', 'N/A'];
+
+    let state = loadState() || {
+        companies: ['Company A', 'Company B', 'Company C', 'Company D', 'Company E', 'Company F'],
+        crms: ['', '', '', '', '', ''],
+        reporting: REPORTING_QUESTIONS.map(() => ['', '', '', '', '', '']),
+        systems: SYSTEM_ITEMS.map(() => ['', '', '', '', '', '']),
+    };
+
+    function loadState() {
+        try {
+            const saved = localStorage.getItem('pe-scorecard');
+            return saved ? JSON.parse(saved) : null;
+        } catch { return null; }
+    }
+
+    function saveState() {
+        localStorage.setItem('pe-scorecard', JSON.stringify(state));
+    }
+
+    // ── Tabs ──
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
+        if (tab === 'summary') renderSummary();
+    }
+
+    // ── Render Reporting ──
+    function renderReporting() {
+        const table = document.getElementById('reporting-table');
+        const numCo = state.companies.length;
+        let html = '<thead><tr><th class="label-col">Category</th><th class="question-col">Question</th>';
+        state.companies.forEach((name, i) => {
+            html += `<th class="company-col"><input class="company-input" value="${esc(name)}" onchange="renameCompany(${i}, this.value)">`;
+            if (numCo > 1) html += `<button class="remove-company-btn" onclick="removeCompany(${i})">remove</button>`;
+            html += '</th>';
+        });
+        html += `<th><button class="add-col-btn" onclick="addCompany()">+ Add</button></th></tr></thead><tbody>`;
+
+        REPORTING_QUESTIONS.forEach((q, qi) => {
+            html += `<tr><td class="category">${esc(q.category)}</td><td class="question">${esc(q.question)}</td>`;
+            state.companies.forEach((_, ci) => {
+                const val = state.reporting[qi][ci] || '';
+                html += `<td><select class="yn-select" data-status="${esc(val)}" onchange="setReporting(${qi},${ci},this.value); this.dataset.status=this.value;">`;
+                YN_OPTIONS.forEach(o => {
+                    html += `<option value="${esc(o)}" ${o === val ? 'selected' : ''}>${o || '—'}</option>`;
+                });
+                html += '</select></td>';
+            });
+            html += '<td></td></tr>';
+        });
+
+        // Score row
+        html += '<tr class="score-row"><td colspan="2" style="font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">Score</td>';
+        state.companies.forEach((_, ci) => {
+            const score = calcReportingScore(ci);
+            html += `<td><span class="score-val">${score}</span> <span class="score-label">/ 6</span></td>`;
+        });
+        html += '<td></td></tr></tbody>';
+        table.innerHTML = html;
+    }
+
+    // ── Render Systems ──
+    function renderSystems() {
+        const table = document.getElementById('systems-table');
+        const numCo = state.companies.length;
+        let html = '<thead><tr><th class="label-col">Category</th><th class="question-col">What it means</th>';
+        state.companies.forEach((name, i) => {
+            html += `<th class="company-col"><input class="company-input" value="${esc(name)}" onchange="renameCompany(${i}, this.value)">`;
+            if (numCo > 1) html += `<button class="remove-company-btn" onclick="removeCompany(${i})">remove</button>`;
+            html += '</th>';
+        });
+        html += `<th><button class="add-col-btn" onclick="addCompany()">+ Add</button></th></tr></thead><tbody>`;
+
+        // CRM row
+        html += '<tr><td class="category">CRM Platform</td><td class="question">Which CRM does this company use?</td>';
+        state.companies.forEach((_, ci) => {
+            html += `<td><input class="crm-input" placeholder="e.g. HubSpot" value="${esc(state.crms[ci] || '')}" onchange="setCRM(${ci}, this.value)"></td>`;
+        });
+        html += '<td></td></tr>';
+
+        SYSTEM_ITEMS.forEach((item, si) => {
+            html += `<tr><td class="category">${esc(item.category)}</td><td class="question">${esc(item.desc)}</td>`;
+            state.companies.forEach((_, ci) => {
+                const val = state.systems[si][ci] || '';
+                html += `<td><select class="status-select" data-status="${esc(val)}" onchange="setSystem(${si},${ci},this.value); this.dataset.status=this.value;">`;
+                STATUS_OPTIONS.forEach(o => {
+                    html += `<option value="${esc(o)}" ${o === val ? 'selected' : ''}>${o || '—'}</option>`;
+                });
+                html += '</select></td>';
+            });
+            html += '<td></td></tr>';
+        });
+
+        // Score row
+        html += '<tr class="score-row"><td colspan="2" style="font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">Score</td>';
+        state.companies.forEach((_, ci) => {
+            const score = calcSystemsScore(ci);
+            html += `<td><span class="score-val">${score}</span> <span class="score-label">/ 18</span></td>`;
+        });
+        html += '<td></td></tr></tbody>';
+        table.innerHTML = html;
+    }
+
+    // ── Render Summary ──
+    function renderSummary() {
+        const grid = document.getElementById('summary-grid');
+        let html = '';
+        state.companies.forEach((name, ci) => {
+            const rScore = calcReportingScore(ci);
+            const sScore = calcSystemsScore(ci);
+            const rPct = (rScore / 6) * 100;
+            const sPct = (sScore / 18) * 100;
+            const combined = (rPct + sPct) / 2;
+            const rating = getRating(combined);
+
+            html += `
+            <div class="summary-card">
+                <div class="summary-card-name">${esc(name)}</div>
+                <div class="summary-scores">
+                    <div>
+                        <div class="summary-score-item">
+                            <span class="summary-score-label">Reporting</span>
+                            <span class="summary-score-val">${rScore}/6</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:${rPct}%; background:var(--accent);"></div></div>
+                    </div>
+                    <div>
+                        <div class="summary-score-item">
+                            <span class="summary-score-label">Infrastructure</span>
+                            <span class="summary-score-val">${sScore}/18</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:${sPct}%; background:var(--accent);"></div></div>
+                    </div>
+                </div>
+                <div class="combined-score" style="color:var(--${rating.color})">${Math.round(combined)}%</div>
+                <span class="rating-badge rating-${rating.key}">${rating.emoji} ${rating.label}</span>
+            </div>`;
+        });
+        grid.innerHTML = html;
+    }
+
+    // ── Scoring ──
+    function calcReportingScore(ci) {
+        let score = 0;
+        REPORTING_QUESTIONS.forEach((_, qi) => {
+            if (state.reporting[qi][ci] === 'Yes') score++;
+        });
+        return score;
+    }
+
+    function calcSystemsScore(ci) {
+        let score = 0;
+        SYSTEM_ITEMS.forEach((_, si) => {
+            const val = state.systems[si][ci];
+            if (val === 'Complete') score += 2;
+            else if (val === 'In Progress') score += 1;
+        });
+        return score;
+    }
+
+    function getRating(pct) {
+        if (pct >= 85) return { key: 'advanced', label: 'Advanced', emoji: '🟢', color: 'green' };
+        if (pct >= 60) return { key: 'baseline', label: 'Baseline', emoji: '🟡', color: 'yellow' };
+        if (pct >= 35) return { key: 'building', label: 'Building', emoji: '🟠', color: 'orange' };
+        return { key: 'foundational', label: 'Foundational', emoji: '🔴', color: 'red' };
+    }
+
+    // ── Actions ──
+    function setReporting(qi, ci, val) {
+        state.reporting[qi][ci] = val;
+        saveState();
+        renderReporting();
+    }
+
+    function setSystem(si, ci, val) {
+        state.systems[si][ci] = val;
+        saveState();
+        renderSystems();
+    }
+
+    function setCRM(ci, val) {
+        state.crms[ci] = val;
+        saveState();
+    }
+
+    function renameCompany(i, name) {
+        state.companies[i] = name;
+        saveState();
+        renderAll();
+    }
+
+    function addCompany() {
+        const n = state.companies.length + 1;
+        state.companies.push('Company ' + String.fromCharCode(64 + n));
+        state.crms.push('');
+        state.reporting.forEach(row => row.push(''));
+        state.systems.forEach(row => row.push(''));
+        saveState();
+        renderAll();
+        showToast('Company added');
+    }
+
+    function removeCompany(i) {
+        if (state.companies.length <= 1) return;
+        const name = state.companies[i];
+        if (!confirm('Remove ' + name + '?')) return;
+        state.companies.splice(i, 1);
+        state.crms.splice(i, 1);
+        state.reporting.forEach(row => row.splice(i, 1));
+        state.systems.forEach(row => row.splice(i, 1));
+        saveState();
+        renderAll();
+        showToast(name + ' removed');
+    }
+
+    function resetAll() {
+        if (!confirm('Reset all data? This cannot be undone.')) return;
+        localStorage.removeItem('pe-scorecard');
+        state = {
+            companies: ['Company A', 'Company B', 'Company C', 'Company D', 'Company E', 'Company F'],
+            crms: ['', '', '', '', '', ''],
+            reporting: REPORTING_QUESTIONS.map(() => ['', '', '', '', '', '']),
+            systems: SYSTEM_ITEMS.map(() => ['', '', '', '', '', '']),
+        };
+        renderAll();
+        showToast('Data reset');
+    }
+
+    function exportData() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pe-revops-scorecard.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported');
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function esc(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function renderAll() {
+        renderReporting();
+        renderSystems();
+        renderSummary();
+    }
+
+    // ── Init ──
+    renderAll();
+</script>
+
+</body>
+</html>
